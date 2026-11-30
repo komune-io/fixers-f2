@@ -8,7 +8,7 @@ kotlin = "2.4.21"
 # ("Accepted version skew"). Do not realign one of these two without reading it.
 spring-boot = "4.2.0"
 spring-cloud = "2026.0.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 coroutines = "1.11.0"
 # Build classpath only: spring-boot-gradle-plugin -> commons-compress 1.27.1 pulls commons-lang3 3.16.0
 # (GHSA-j288-q9x7-2f5v). Pinned by a buildscript constraint in the root build.gradle.kts.
