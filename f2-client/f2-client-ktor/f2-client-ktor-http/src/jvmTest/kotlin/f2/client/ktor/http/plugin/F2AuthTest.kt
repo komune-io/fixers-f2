@@ -14,6 +14,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import java.net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -24,11 +25,11 @@ class F2AuthTest {
         private val server: HttpServer = HttpServer.create(InetSocketAddress(0), 0)
 
         init {
-            var index = 0
+            val requestCount = AtomicInteger(0)
             server.createContext(TOKEN_PATH) { exchange ->
                 requestBodies.add(exchange.requestBody.readAllBytes().decodeToString())
+                val index = requestCount.getAndIncrement()
                 val response = responses[minOf(a = index, b = responses.size - 1)].toByteArray()
-                index++
                 exchange.responseHeaders.add("Content-Type", "application/json")
                 exchange.sendResponseHeaders(status, response.size.toLong())
                 exchange.responseBody.use { it.write(response) }

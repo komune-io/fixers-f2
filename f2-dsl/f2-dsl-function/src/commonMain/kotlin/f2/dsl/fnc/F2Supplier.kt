@@ -10,6 +10,8 @@ typealias F2LambdaSupplier<R> = suspend () -> Flow<R>
 /**
  * Fun interface representing a supplier of a Flow of type R.
  */
+// IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE: see the note on F2Function.
+@Suppress("IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE")
 fun interface F2Supplier<R> : F2LambdaSupplier<R> {
     /**
      * Invokes the supplier to get a Flow of type R.
@@ -29,6 +31,8 @@ typealias F2LambdaSupplierSingle<R> = suspend () -> R
 /**
  * Fun interface representing a supplier of a single value of type R.
  */
+// IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE: see the note on F2Function.
+@Suppress("IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE")
 fun interface F2SupplierSingle<R> : F2LambdaSupplierSingle<R> {
     /**
      * Invokes the supplier to get a single value of type R.

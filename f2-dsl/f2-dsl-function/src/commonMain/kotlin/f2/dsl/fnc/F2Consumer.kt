@@ -10,6 +10,8 @@ typealias F2LambdaConsumer<T> = suspend (Flow<T>) -> Unit
 /**
  * Fun interface representing a consumer of a Flow of type T.
  */
+// IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE: see the note on F2Function.
+@Suppress("IMPLEMENTING_SUSPEND_FUNCTION_INTERFACE")
 fun interface F2Consumer<T> : F2LambdaConsumer<T> {
     /**
      * Invokes the consumer with the given Flow of type T.
