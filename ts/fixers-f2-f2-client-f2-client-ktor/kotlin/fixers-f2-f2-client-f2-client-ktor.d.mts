@@ -158,104 +158,6 @@ export declare namespace F2JsConsumer {
         const constructor: abstract new <QUERY>() => F2JsConsumer<QUERY>;
     }
 }
-export declare interface F2ErrorDTO extends Problem {
-    readonly id: Nullable<string>;
-    readonly timestamp: string;
-    readonly code: number;
-    readonly requestId: Nullable<string>;
-    readonly message: string;
-    readonly refusal: Nullable<F2RefusalDTO>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.error.F2ErrorDTO": unique symbol;
-    } & Problem["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"];
-}
-export declare interface F2RefusalDTO {
-    readonly code: string;
-    readonly parameters: KtMap<string, string>;
-    readonly citers: KtList<string>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.error.F2RefusalDTO": unique symbol;
-    };
-}
-export declare class F2Refusal implements F2RefusalDTO {
-    constructor(code: string, parameters?: KtMap<string, string>, citers?: KtList<string>);
-    copy(code?: string, parameters?: KtMap<string, string>, citers?: KtList<string>): F2Refusal;
-    equals(other: Nullable<unknown>): boolean;
-    hashCode(): number;
-    toString(): string;
-    get code(): string;
-    get parameters(): KtMap<string, string>;
-    get citers(): KtList<string>;
-    readonly __doNotUseOrImplementIt: F2RefusalDTO["__doNotUseOrImplementIt"];
-}
-export declare namespace F2Refusal {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new () => F2Refusal;
-    }
-}
-export declare class F2Error implements F2ErrorDTO {
-    constructor(message: string, id?: Nullable<string>, timestamp?: string, code?: number, requestId?: Nullable<string>, refusal?: Nullable<F2Refusal>);
-    toString(): string;
-    get message(): string;
-    get id(): Nullable<string>;
-    get timestamp(): string;
-    get code(): number;
-    get requestId(): Nullable<string>;
-    get refusal(): Nullable<F2Refusal>;
-    readonly __doNotUseOrImplementIt: F2ErrorDTO["__doNotUseOrImplementIt"] & Problem["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"];
-}
-export declare namespace F2Error {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new () => F2Error;
-    }
-}
-export declare interface EnvelopeDTO<T> extends WithEnvelopeId, WithEnvelopeData<T>, Message {
-    readonly id: string;
-    readonly data: T;
-    readonly type: string;
-    readonly datacontenttype: Nullable<string>;
-    readonly specversion: Nullable<string>;
-    readonly source: Nullable<string>;
-    readonly time: Nullable<string>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.envelope.EnvelopeDTO": unique symbol;
-    } & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
-}
-export declare class Envelope<T> implements EnvelopeDTO<T> {
-    constructor(id: string, data: T, type: string, datacontenttype?: Nullable<string>, source?: Nullable<string>, time?: Nullable<string>);
-    copy(id?: string, data?: T, type?: string, datacontenttype?: Nullable<string>, source?: Nullable<string>, time?: Nullable<string>): Envelope<T>;
-    equals(other: Nullable<unknown>): boolean;
-    hashCode(): number;
-    toString(): string;
-    get id(): string;
-    get data(): T;
-    get type(): string;
-    get datacontenttype(): Nullable<string>;
-    get source(): Nullable<string>;
-    get time(): Nullable<string>;
-    get specversion(): string;
-    readonly __doNotUseOrImplementIt: EnvelopeDTO<unknown>["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
-}
-export declare namespace Envelope {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new <T>() => Envelope<T>;
-    }
-}
-export declare interface WithEnvelopeData<T> {
-    readonly data: T;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.envelope.WithEnvelopeData": unique symbol;
-    };
-}
-export declare interface WithEnvelopeId {
-    readonly id: string;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.envelope.WithEnvelopeId": unique symbol;
-    };
-}
 export declare interface Command extends Message {
     readonly __doNotUseOrImplementIt: {
         readonly "f2.dsl.cqrs.Command": unique symbol;
@@ -424,6 +326,104 @@ export declare namespace PagePagination {
     namespace $metadata$ {
         const constructor: abstract new () => PagePagination;
     }
+}
+export declare interface F2ErrorDTO extends Problem {
+    readonly id: Nullable<string>;
+    readonly timestamp: string;
+    readonly code: number;
+    readonly requestId: Nullable<string>;
+    readonly message: string;
+    readonly refusal: Nullable<F2RefusalDTO>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.error.F2ErrorDTO": unique symbol;
+    } & Problem["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"];
+}
+export declare interface F2RefusalDTO {
+    readonly code: string;
+    readonly parameters: KtMap<string, string>;
+    readonly citers: KtList<string>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.error.F2RefusalDTO": unique symbol;
+    };
+}
+export declare class F2Refusal implements F2RefusalDTO {
+    constructor(code: string, parameters?: KtMap<string, string>, citers?: KtList<string>);
+    copy(code?: string, parameters?: KtMap<string, string>, citers?: KtList<string>): F2Refusal;
+    equals(other: Nullable<unknown>): boolean;
+    hashCode(): number;
+    toString(): string;
+    get code(): string;
+    get parameters(): KtMap<string, string>;
+    get citers(): KtList<string>;
+    readonly __doNotUseOrImplementIt: F2RefusalDTO["__doNotUseOrImplementIt"];
+}
+export declare namespace F2Refusal {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => F2Refusal;
+    }
+}
+export declare class F2Error implements F2ErrorDTO {
+    constructor(message: string, id?: Nullable<string>, timestamp?: string, code?: number, requestId?: Nullable<string>, refusal?: Nullable<F2Refusal>);
+    toString(): string;
+    get message(): string;
+    get id(): Nullable<string>;
+    get timestamp(): string;
+    get code(): number;
+    get requestId(): Nullable<string>;
+    get refusal(): Nullable<F2Refusal>;
+    readonly __doNotUseOrImplementIt: F2ErrorDTO["__doNotUseOrImplementIt"] & Problem["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"];
+}
+export declare namespace F2Error {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => F2Error;
+    }
+}
+export declare interface EnvelopeDTO<T> extends WithEnvelopeId, WithEnvelopeData<T>, Message {
+    readonly id: string;
+    readonly data: T;
+    readonly type: string;
+    readonly datacontenttype: Nullable<string>;
+    readonly specversion: Nullable<string>;
+    readonly source: Nullable<string>;
+    readonly time: Nullable<string>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.envelope.EnvelopeDTO": unique symbol;
+    } & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
+}
+export declare class Envelope<T> implements EnvelopeDTO<T> {
+    constructor(id: string, data: T, type: string, datacontenttype?: Nullable<string>, source?: Nullable<string>, time?: Nullable<string>);
+    copy(id?: string, data?: T, type?: string, datacontenttype?: Nullable<string>, source?: Nullable<string>, time?: Nullable<string>): Envelope<T>;
+    equals(other: Nullable<unknown>): boolean;
+    hashCode(): number;
+    toString(): string;
+    get id(): string;
+    get data(): T;
+    get type(): string;
+    get datacontenttype(): Nullable<string>;
+    get source(): Nullable<string>;
+    get time(): Nullable<string>;
+    get specversion(): string;
+    readonly __doNotUseOrImplementIt: EnvelopeDTO<unknown>["__doNotUseOrImplementIt"] & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
+}
+export declare namespace Envelope {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new <T>() => Envelope<T>;
+    }
+}
+export declare interface WithEnvelopeData<T> {
+    readonly data: T;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.envelope.WithEnvelopeData": unique symbol;
+    };
+}
+export declare interface WithEnvelopeId {
+    readonly id: string;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.envelope.WithEnvelopeId": unique symbol;
+    };
 }
 export declare const initHook: {
     get(): unknown;
