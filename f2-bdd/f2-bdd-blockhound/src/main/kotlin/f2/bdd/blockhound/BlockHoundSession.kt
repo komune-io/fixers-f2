@@ -10,6 +10,6 @@ import reactor.blockhound.BlockHound
  */
 class BlockHoundSession : LauncherSessionListener {
     override fun launcherSessionOpened(session: LauncherSession) {
-        BlockHound.install(KnownAllowances)
+        BlockHound.install(knownAllowances)
     }
 }
