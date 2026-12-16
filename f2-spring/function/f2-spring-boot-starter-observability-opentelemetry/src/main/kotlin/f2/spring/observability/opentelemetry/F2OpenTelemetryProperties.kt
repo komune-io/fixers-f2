@@ -32,36 +32,3 @@ data class F2OpenTelemetryProperties(
      */
     val logs: F2OpenTelemetryLogsProperties = F2OpenTelemetryLogsProperties()
 )
-
-/**
- * Properties for OpenTelemetry metrics specific to F2.
- */
-data class F2OpenTelemetryMetricsProperties(
-    /**
-     * Explicit metrics endpoint for OpenTelemetry.
-     * When set, overrides the derived endpoint from the base endpoint.
-     */
-    val endpoint: String? = null
-)
-
-/**
- * Properties for OpenTelemetry traces specific to F2.
- */
-data class F2OpenTelemetryTracesProperties(
-    /**
-     * Explicit traces endpoint for OpenTelemetry.
-     * When set, overrides the derived endpoint from the base endpoint.
-     */
-    val endpoint: String? = null
-)
-
-/**
- * Properties for OpenTelemetry logs specific to F2.
- */
-data class F2OpenTelemetryLogsProperties(
-    /**
-     * Explicit logs endpoint for OpenTelemetry.
-     * When set, overrides the derived endpoint from the base endpoint.
-     */
-    val endpoint: String? = null
-)

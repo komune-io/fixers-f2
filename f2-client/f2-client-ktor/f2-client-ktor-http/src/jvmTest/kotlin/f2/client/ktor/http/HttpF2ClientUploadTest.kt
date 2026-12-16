@@ -19,17 +19,9 @@ import io.ktor.utils.io.ByteReadChannel
 import kotlin.reflect.typeOf
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-
-@Serializable
-data class UploadTestBody(val someData: String)
-
-@Serializable
-data class UploadTestEvent(@SerialName("ok") val isOk: Boolean)
 
 class HttpF2ClientUploadTest {
 

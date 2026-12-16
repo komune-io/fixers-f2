@@ -86,7 +86,3 @@ open class F2SpringContextStep: F2SpringStep(), En {
         private const val LOCAL_SERVER_PORT_PROPERTY = "local.server.port"
     }
 }
-
-data class CucumberF2SpringDeclaration(
-    val name: String
-)

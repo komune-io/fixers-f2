@@ -1,13 +1,11 @@
 package f2.bdd.spring.lambda.vehicle
 
-import f2.bdd.spring.autoconfigure.utils.ConsumerReceiver
 import f2.dsl.fnc.F2Consumer
 import f2.dsl.fnc.F2Function
 import f2.dsl.fnc.F2Supplier
 import f2.dsl.fnc.asF2Supplier
 import f2.dsl.fnc.f2Consumer
 import f2.dsl.fnc.f2Function
-import kotlinx.serialization.Serializable
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -35,13 +33,3 @@ class LambdaF2Vehicle {
     fun vehicleReceiver(): VehicleReceiver = VehicleReceiver()
 
 }
-
-@Serializable
-data class Vehicle(
-    val name: String,
-    val isBroken: Boolean
-)
-
-class VehicleReceiver(
-    override val items: MutableList<Vehicle> = mutableListOf()
-) : ConsumerReceiver<Vehicle>

@@ -100,18 +100,6 @@ export declare interface Query extends Message {
         readonly "f2.dsl.cqrs.Query": unique symbol;
     } & Message["__doNotUseOrImplementIt"];
 }
-export declare interface EnvelopeDTO<T> extends WithEnvelopeId, WithEnvelopeData<T>, Message {
-    readonly id: string;
-    readonly data: T;
-    readonly type: string;
-    readonly datacontenttype: Nullable<string>;
-    readonly specversion: Nullable<string>;
-    readonly source: Nullable<string>;
-    readonly time: Nullable<string>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.envelope.EnvelopeDTO": unique symbol;
-    } & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
-}
 export declare class Envelope<T> implements EnvelopeDTO<T> {
     constructor(id: string, data: T, type: string, datacontenttype?: Nullable<string>, source?: Nullable<string>, time?: Nullable<string>);
     get id(): string;
@@ -133,6 +121,18 @@ export declare namespace Envelope {
         const constructor: abstract new <T>() => Envelope<T>;
     }
 }
+export declare interface EnvelopeDTO<T> extends WithEnvelopeId, WithEnvelopeData<T>, Message {
+    readonly id: string;
+    readonly data: T;
+    readonly type: string;
+    readonly datacontenttype: Nullable<string>;
+    readonly specversion: Nullable<string>;
+    readonly source: Nullable<string>;
+    readonly time: Nullable<string>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.envelope.EnvelopeDTO": unique symbol;
+    } & Message["__doNotUseOrImplementIt"] & WithEnvelopeData<unknown>["__doNotUseOrImplementIt"] & WithEnvelopeId["__doNotUseOrImplementIt"];
+}
 export declare interface WithEnvelopeData<T> {
     readonly data: T;
     readonly __doNotUseOrImplementIt: {
@@ -145,6 +145,23 @@ export declare interface WithEnvelopeId {
         readonly "f2.dsl.cqrs.envelope.WithEnvelopeId": unique symbol;
     };
 }
+export declare class F2Error implements F2ErrorDTO {
+    constructor(message: string, id?: Nullable<string>, timestamp?: string, code?: number, requestId?: Nullable<string>, refusal?: Nullable<F2Refusal>);
+    get message(): string;
+    get id(): Nullable<string>;
+    get timestamp(): string;
+    get code(): number;
+    get requestId(): Nullable<string>;
+    get refusal(): Nullable<F2Refusal>;
+    toString(): string;
+    readonly __doNotUseOrImplementIt: F2ErrorDTO["__doNotUseOrImplementIt"];
+}
+export declare namespace F2Error {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => F2Error;
+    }
+}
 export declare interface F2ErrorDTO extends Problem {
     readonly id: Nullable<string>;
     readonly timestamp: string;
@@ -155,14 +172,6 @@ export declare interface F2ErrorDTO extends Problem {
     readonly __doNotUseOrImplementIt: {
         readonly "f2.dsl.cqrs.error.F2ErrorDTO": unique symbol;
     } & Problem["__doNotUseOrImplementIt"];
-}
-export declare interface F2RefusalDTO {
-    readonly code: string;
-    readonly parameters: KtMap<string, string>;
-    readonly citers: KtList<string>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.error.F2RefusalDTO": unique symbol;
-    };
 }
 export declare class F2Refusal implements F2RefusalDTO {
     constructor(code: string, parameters?: KtMap<string, string>, citers?: KtList<string>);
@@ -181,22 +190,13 @@ export declare namespace F2Refusal {
         const constructor: abstract new () => F2Refusal;
     }
 }
-export declare class F2Error implements F2ErrorDTO {
-    constructor(message: string, id?: Nullable<string>, timestamp?: string, code?: number, requestId?: Nullable<string>, refusal?: Nullable<F2Refusal>);
-    get message(): string;
-    get id(): Nullable<string>;
-    get timestamp(): string;
-    get code(): number;
-    get requestId(): Nullable<string>;
-    get refusal(): Nullable<F2Refusal>;
-    toString(): string;
-    readonly __doNotUseOrImplementIt: F2ErrorDTO["__doNotUseOrImplementIt"];
-}
-export declare namespace F2Error {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new () => F2Error;
-    }
+export declare interface F2RefusalDTO {
+    readonly code: string;
+    readonly parameters: KtMap<string, string>;
+    readonly citers: KtList<string>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.error.F2RefusalDTO": unique symbol;
+    };
 }
 export declare interface Match<T> {
     readonly isNegative: boolean;
@@ -216,12 +216,28 @@ export declare interface SortDTO {
         readonly "f2.dsl.cqrs.filter.SortDTO": unique symbol;
     };
 }
-export declare interface PageDTO<out OBJECT> {
-    readonly total: number;
-    readonly items: KtList<OBJECT>;
+export declare class OffsetPagination implements OffsetPaginationDTO {
+    constructor(offset: number, limit: number);
+    get offset(): number;
+    get limit(): number;
+    copy(offset?: number, limit?: number): OffsetPagination;
+    toString(): string;
+    hashCode(): number;
+    equals(other: Nullable<unknown>): boolean;
+    readonly __doNotUseOrImplementIt: OffsetPaginationDTO["__doNotUseOrImplementIt"];
+}
+export declare namespace OffsetPagination {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => OffsetPagination;
+    }
+}
+export declare interface OffsetPaginationDTO extends Pagination {
+    readonly offset: number;
+    readonly limit: number;
     readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.page.PageDTO": unique symbol;
-    };
+        readonly "f2.dsl.cqrs.page.OffsetPaginationDTO": unique symbol;
+    } & Pagination["__doNotUseOrImplementIt"];
 }
 export declare class Page<out OBJECT> implements PageDTO<OBJECT> {
     constructor(total: number, items: KtList<OBJECT>);
@@ -239,19 +255,35 @@ export declare namespace Page {
         const constructor: abstract new <OBJECT>() => Page<OBJECT>;
     }
 }
-export declare interface PageQueryDTO extends Query {
-    readonly pagination: Nullable<OffsetPaginationDTO>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.page.PageQueryDTO": unique symbol;
-    } & Query["__doNotUseOrImplementIt"];
-}
-export declare interface PageQueryResultDTO<out OBJECT> extends Event, PageDTO<OBJECT> {
+export declare interface PageDTO<out OBJECT> {
     readonly total: number;
     readonly items: KtList<OBJECT>;
-    readonly pagination: Nullable<OffsetPaginationDTO>;
     readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.page.PageQueryResultDTO": unique symbol;
-    } & PageDTO<unknown>["__doNotUseOrImplementIt"] & Event["__doNotUseOrImplementIt"];
+        readonly "f2.dsl.cqrs.page.PageDTO": unique symbol;
+    };
+}
+export declare class PagePagination implements PagePaginationDTO {
+    constructor(page: Nullable<number>, size: Nullable<number>);
+    get page(): Nullable<number>;
+    get size(): Nullable<number>;
+    copy(page?: Nullable<number>, size?: Nullable<number>): PagePagination;
+    toString(): string;
+    hashCode(): number;
+    equals(other: Nullable<unknown>): boolean;
+    readonly __doNotUseOrImplementIt: PagePaginationDTO["__doNotUseOrImplementIt"];
+}
+export declare namespace PagePagination {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => PagePagination;
+    }
+}
+export declare interface PagePaginationDTO extends Pagination {
+    readonly page: Nullable<number>;
+    readonly size: Nullable<number>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.page.PagePaginationDTO": unique symbol;
+    } & Pagination["__doNotUseOrImplementIt"];
 }
 export declare class PageQuery implements PageQueryDTO {
     constructor(pagination: Nullable<OffsetPaginationDTO>);
@@ -267,6 +299,12 @@ export declare namespace PageQuery {
     namespace $metadata$ {
         const constructor: abstract new () => PageQuery;
     }
+}
+export declare interface PageQueryDTO extends Query {
+    readonly pagination: Nullable<OffsetPaginationDTO>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.page.PageQueryDTO": unique symbol;
+    } & Query["__doNotUseOrImplementIt"];
 }
 export declare class PageQueryResult<out OBJECT> implements PageQueryResultDTO<OBJECT> {
     constructor(pagination: Nullable<OffsetPagination>, total: number, items: KtList<OBJECT>);
@@ -285,55 +323,61 @@ export declare namespace PageQueryResult {
         const constructor: abstract new <OBJECT>() => PageQueryResult<OBJECT>;
     }
 }
+export declare interface PageQueryResultDTO<out OBJECT> extends Event, PageDTO<OBJECT> {
+    readonly total: number;
+    readonly items: KtList<OBJECT>;
+    readonly pagination: Nullable<OffsetPaginationDTO>;
+    readonly __doNotUseOrImplementIt: {
+        readonly "f2.dsl.cqrs.page.PageQueryResultDTO": unique symbol;
+    } & PageDTO<unknown>["__doNotUseOrImplementIt"] & Event["__doNotUseOrImplementIt"];
+}
 export declare interface Pagination {
     readonly __doNotUseOrImplementIt: {
         readonly "f2.dsl.cqrs.page.Pagination": unique symbol;
     };
 }
-export declare interface OffsetPaginationDTO extends Pagination {
-    readonly offset: number;
-    readonly limit: number;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.page.OffsetPaginationDTO": unique symbol;
-    } & Pagination["__doNotUseOrImplementIt"];
+export declare class F2JsConsumer<QUERY> {
+    private constructor();
+    invoke(msgs: Array<Json<QUERY>>, signal?: Nullable<AbortSignal>): Promise<void>;
 }
-export declare interface PagePaginationDTO extends Pagination {
-    readonly page: Nullable<number>;
-    readonly size: Nullable<number>;
-    readonly __doNotUseOrImplementIt: {
-        readonly "f2.dsl.cqrs.page.PagePaginationDTO": unique symbol;
-    } & Pagination["__doNotUseOrImplementIt"];
-}
-export declare class OffsetPagination implements OffsetPaginationDTO {
-    constructor(offset: number, limit: number);
-    get offset(): number;
-    get limit(): number;
-    copy(offset?: number, limit?: number): OffsetPagination;
-    toString(): string;
-    hashCode(): number;
-    equals(other: Nullable<unknown>): boolean;
-    readonly __doNotUseOrImplementIt: OffsetPaginationDTO["__doNotUseOrImplementIt"];
-}
-export declare namespace OffsetPagination {
+export declare namespace F2JsConsumer {
     /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
     namespace $metadata$ {
-        const constructor: abstract new () => OffsetPagination;
+        const constructor: abstract new <QUERY>() => F2JsConsumer<QUERY>;
     }
 }
-export declare class PagePagination implements PagePaginationDTO {
-    constructor(page: Nullable<number>, size: Nullable<number>);
-    get page(): Nullable<number>;
-    get size(): Nullable<number>;
-    copy(page?: Nullable<number>, size?: Nullable<number>): PagePagination;
-    toString(): string;
-    hashCode(): number;
-    equals(other: Nullable<unknown>): boolean;
-    readonly __doNotUseOrImplementIt: PagePaginationDTO["__doNotUseOrImplementIt"];
+export declare class F2JsFunction<QUERY, RESPONSE> {
+    private constructor();
+    invoke(msgs: Array<Json<QUERY>>, signal?: Nullable<AbortSignal>): Promise<Array<Json<RESPONSE>>>;
 }
-export declare namespace PagePagination {
+export declare namespace F2JsFunction {
     /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
     namespace $metadata$ {
-        const constructor: abstract new () => PagePagination;
+        const constructor: abstract new <QUERY, RESPONSE>() => F2JsFunction<QUERY, RESPONSE>;
+    }
+}
+export declare class F2JsSupplier<RESPONSE> {
+    private constructor();
+    invoke(signal?: Nullable<AbortSignal>): Promise<Array<Json<RESPONSE>>>;
+}
+export declare namespace F2JsSupplier {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new <RESPONSE>() => F2JsSupplier<RESPONSE>;
+    }
+}
+export declare function httpF2JsClient(urlBase: string, headers?: Nullable<() => Promise<Json<KtMap<string, string>>>>): HttpF2JsClient;
+export declare class HttpF2JsClient {
+    private constructor();
+    function<QUERY, RESPONSE>(route: string): F2JsFunction<QUERY, RESPONSE>;
+    supplier<RESPONSE>(route: string): F2JsSupplier<RESPONSE>;
+    consumer<QUERY>(route: string): F2JsConsumer<QUERY>;
+    close(): void;
+}
+export declare namespace HttpF2JsClient {
+    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+    namespace $metadata$ {
+        const constructor: abstract new () => HttpF2JsClient;
     }
 }
 export declare interface HttpF2JsFailure {
@@ -379,47 +423,3 @@ export declare namespace HttpF2JsFailureKind {
         const constructor: abstract new () => HttpF2JsFailureKind;
     }
 }
-export declare class HttpF2JsClient {
-    private constructor();
-    function<QUERY, RESPONSE>(route: string): F2JsFunction<QUERY, RESPONSE>;
-    supplier<RESPONSE>(route: string): F2JsSupplier<RESPONSE>;
-    consumer<QUERY>(route: string): F2JsConsumer<QUERY>;
-    close(): void;
-}
-export declare namespace HttpF2JsClient {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new () => HttpF2JsClient;
-    }
-}
-export declare class F2JsFunction<QUERY, RESPONSE> {
-    private constructor();
-    invoke(msgs: Array<Json<QUERY>>, signal?: Nullable<AbortSignal>): Promise<Array<Json<RESPONSE>>>;
-}
-export declare namespace F2JsFunction {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new <QUERY, RESPONSE>() => F2JsFunction<QUERY, RESPONSE>;
-    }
-}
-export declare class F2JsSupplier<RESPONSE> {
-    private constructor();
-    invoke(signal?: Nullable<AbortSignal>): Promise<Array<Json<RESPONSE>>>;
-}
-export declare namespace F2JsSupplier {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new <RESPONSE>() => F2JsSupplier<RESPONSE>;
-    }
-}
-export declare class F2JsConsumer<QUERY> {
-    private constructor();
-    invoke(msgs: Array<Json<QUERY>>, signal?: Nullable<AbortSignal>): Promise<void>;
-}
-export declare namespace F2JsConsumer {
-    /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
-    namespace $metadata$ {
-        const constructor: abstract new <QUERY>() => F2JsConsumer<QUERY>;
-    }
-}
-export declare function httpF2JsClient(urlBase: string, headers?: Nullable<() => Promise<Json<KtMap<string, string>>>>): HttpF2JsClient;

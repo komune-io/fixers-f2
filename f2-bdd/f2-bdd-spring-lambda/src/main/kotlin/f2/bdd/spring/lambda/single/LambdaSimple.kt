@@ -25,7 +25,3 @@ class LambdaSimple {
         receiver.items.add(value)
     }
 }
-
-class StringConsumerReceiver(
-    override val items: MutableList<String> = mutableListOf()
-    ) : ConsumerReceiver<String>

@@ -14,16 +14,9 @@ import kotlin.reflect.typeOf
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import kotlinx.serialization.Serializable
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-
-@Serializable
-data class TestRequest(val id: String, val value: Int)
-
-@Serializable
-data class TestResponse(val result: String, val count: Int)
 
 class HttpF2ClientMockTest {
 

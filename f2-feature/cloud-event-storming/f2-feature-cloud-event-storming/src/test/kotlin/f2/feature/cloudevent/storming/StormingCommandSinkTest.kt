@@ -1,15 +1,11 @@
 package f2.feature.cloudevent.storming
 
-import f2.dsl.cqrs.Command
 import java.time.Instant
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
-
-data class CreateUserCommand(val name: String, val age: Int) : Command
-data class DeleteUserCommand(val id: String) : Command
 
 class StormingCommandSinkTest {
 

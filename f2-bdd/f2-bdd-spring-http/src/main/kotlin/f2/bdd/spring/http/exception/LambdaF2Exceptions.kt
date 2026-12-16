@@ -6,7 +6,6 @@ import f2.dsl.fnc.f2Function
 import f2.dsl.fnc.f2Supplier
 import f2.spring.exception.ForbiddenAccessException
 import f2.spring.exception.NotFoundException
-import kotlinx.serialization.Serializable
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -26,10 +25,3 @@ class LambdaF2Exceptions {
         throw ForbiddenAccessException("You are not authorized to call this function")
     }
 }
-
-
-@Serializable
-data class BasicParams(
-    val name: String,
-    val description: String
-)

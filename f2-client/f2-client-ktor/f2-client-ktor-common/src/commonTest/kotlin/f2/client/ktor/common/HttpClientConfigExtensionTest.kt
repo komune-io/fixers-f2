@@ -7,14 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.serialization.Serializable
-
-@Serializable
-private data class JsonSample(
-    val name: String,
-    val optional: String = "default",
-    val nullable: String? = null,
-)
 
 class HttpClientConfigExtensionTest {
 
