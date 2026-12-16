@@ -81,6 +81,11 @@
             <pgp value="E01ED293981AE484403B65D7DA70BCBA6D76AD03"/>
          </artifact>
       </component>
+      <component group="com.github.ajalt.clikt" name="clikt-core-jvm" version="5.1.0">
+         <artifact name="clikt-jvm.jar">
+            <pgp value="03C123038C20AAE9E286C857479D601F3A7B5C1A"/>
+         </artifact>
+      </component>
       <component group="com.github.ben-manes.caffeine" name="caffeine" version="2.9.3">
          <artifact name="caffeine-2.9.3.jar">
             <pgp value="635EE627345F3C1DD422B2E207D3516820BCF6B1"/>
@@ -191,6 +196,11 @@
             <pgp value="09939C73246B4BA7444CAA453D002DBC5EA9615F"/>
          </artifact>
       </component>
+      <component group="dev.drewhamilton.poko" name="poko-annotations-jvm" version="0.23.2">
+         <artifact name="poko-annotations-jvm-0.23.2.jar">
+            <pgp value="09939C73246B4BA7444CAA453D002DBC5EA9615F"/>
+         </artifact>
+      </component>
       <component group="dev.petuska" name="npm-publish-gradle-plugin" version="3.5.3">
          <artifact name="npm-publish-gradle-plugin-3.5.3.jar">
             <pgp value="42B11BE8DE2511DB720254BD81687E7ADCE55FF3"/>
@@ -199,6 +209,11 @@
       <component group="io.github.detekt.sarif4k" name="sarif4k-jvm" version="0.6.0">
          <artifact name="sarif4k-jvm-0.6.0.jar">
             <pgp value="8569C95CADC508B09FE90F3002216ED811210DAA"/>
+         </artifact>
+      </component>
+      <component group="io.github.detekt.sarif4k" name="sarif4k-jvm" version="0.8.0">
+         <artifact name="sarif4k-jvm-0.8.0.jar">
+            <pgp value="5F6C2148AD4911FE308110E5F0D0AE433308B042"/>
          </artifact>
       </component>
       <component group="io.spring.gradle" name="dependency-management-plugin" version="1.1.7">
