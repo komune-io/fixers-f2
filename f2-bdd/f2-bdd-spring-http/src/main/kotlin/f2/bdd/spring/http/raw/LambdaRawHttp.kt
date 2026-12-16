@@ -3,7 +3,6 @@ package f2.bdd.spring.http.raw
 import f2.dsl.fnc.F2Function
 import f2.dsl.fnc.f2Function
 import java.util.function.Supplier
-import kotlinx.serialization.Serializable
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import reactor.core.publisher.Flux
@@ -31,9 +30,3 @@ class LambdaRawHttp {
         }
     }
 }
-
-@Serializable
-data class RawPayload(
-    val name: String,
-    val count: Int
-)

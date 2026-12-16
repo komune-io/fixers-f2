@@ -1,6 +1,5 @@
 package f2.feature.cloudevent.storming
 
-import f2.dsl.cqrs.Command
 import f2.dsl.event.CloudEvent
 import f2.feature.cloudevent.storming.entity.CloudEventEntity
 import java.time.Duration
@@ -15,8 +14,6 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.event.EventListener
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
-
-data class RegisterUserCommand(val name: String) : Command
 
 /**
  * The sinks write through the coroutine repository: `save` is a suspending call, so the write is

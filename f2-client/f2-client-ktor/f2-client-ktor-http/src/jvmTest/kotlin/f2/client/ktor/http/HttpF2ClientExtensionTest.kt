@@ -16,16 +16,9 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlin.reflect.full.isSubclassOf
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-
-@Serializable
-data class ExtTestRequest(val id: String, val value: Int)
-
-@Serializable
-data class ExtTestResponse(val result: String)
 
 class HttpF2ClientExtensionTest {
 

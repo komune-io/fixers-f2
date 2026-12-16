@@ -12,7 +12,3 @@ class KeycloakIssuers(
     authUrl = authUrl,
     realm = realm
 )
-
-data class I2KeycloakProperties(
-    val clientId: String
-)

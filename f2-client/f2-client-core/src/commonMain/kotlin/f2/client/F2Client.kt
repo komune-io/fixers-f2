@@ -6,10 +6,6 @@ import f2.dsl.fnc.F2Supplier
 import io.ktor.util.reflect.TypeInfo
 import io.ktor.util.reflect.typeInfo
 
-enum class F2ClientType {
-    HTTP
-}
-
 interface F2Client {
     val type: F2ClientType
     fun <RESPONSE> supplier(route: String, responseTypeInfo: TypeInfo): F2Supplier<RESPONSE>

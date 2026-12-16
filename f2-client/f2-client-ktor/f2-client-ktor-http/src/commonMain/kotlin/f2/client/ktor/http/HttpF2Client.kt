@@ -13,8 +13,6 @@ import f2.dsl.fnc.F2Supplier
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
-import io.ktor.client.request.forms.ChannelProvider
-import io.ktor.client.request.forms.FormPart
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
@@ -23,12 +21,9 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
-import io.ktor.http.Headers
-import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.util.reflect.TypeInfo
-import io.ktor.utils.io.ByteReadChannel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -40,7 +35,6 @@ import kotlinx.coroutines.flow.transform
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.io.IOException
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -48,7 +42,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.serializer
 
 class HttpF2Client(
     val httpClient: HttpClient,
@@ -224,50 +217,4 @@ private inline fun <reified T> Json.decodeOrNull(element: JsonElement?): T? = tr
     null
 } catch (_: IllegalArgumentException) {
     null
-}
-
-private class FormDataBodyBuilder<T>(
-    val json: Json = F2DefaultJson,
-    queryTypeInfo: TypeInfo
-) {
-    private val formParts = mutableListOf<FormPart<*>>()
-
-    @Suppress("UNCHECKED_CAST") // T is erased: the serializer is looked up from its TypeInfo
-    private val querySerializer: KSerializer<T> =
-        serializer(checkNotNull(queryTypeInfo.kotlinType) { "No Kotlin type to serialize the query" }) as KSerializer<T>
-
-    fun toFormData() = formData { formParts.forEach { append(it) } }
-
-    fun param(key: String, value: String, contentType: String? = null) {
-        val headers = contentType
-            ?.let { Headers.build { append(name = HttpHeaders.ContentType, value = contentType) } }
-            ?: Headers.Empty
-
-        formParts.add(
-            FormPart(
-                key = key,
-                value = value,
-                headers = headers
-            )
-        )
-    }
-
-    fun param(key: String, value: T) {
-        param(key = key, value = value.toJson(), contentType = "application/json")
-    }
-
-    fun file(key: String, content: ByteReadChannel, filename: String, contentType: String?) {
-        formParts.add(
-            FormPart(
-                key = key,
-                value = ChannelProvider { content },
-                headers = Headers.build {
-                    append(name = HttpHeaders.ContentDisposition, value = "filename=$filename")
-                    contentType?.let { append(name = HttpHeaders.ContentType, value = it) }
-                }
-            )
-        )
-    }
-
-    private fun T.toJson(): String = json.encodeToString(querySerializer, this)
 }

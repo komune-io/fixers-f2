@@ -1,31 +1,16 @@
 package consumer
 
-import f2.spring.exception.NotFoundException
 import f2.spring.exception.config.F2ErrorAttributes
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.boot.webflux.error.ErrorAttributes
 import org.springframework.boot.webflux.autoconfigure.error.DefaultErrorWebExceptionHandler
 import org.springframework.boot.webflux.error.ErrorWebExceptionHandler
 import org.springframework.context.ApplicationContext
-import org.springframework.context.annotation.Bean
 import org.springframework.test.web.reactive.server.WebTestClient
-import org.springframework.web.reactive.function.server.RouterFunction
-import org.springframework.web.reactive.function.server.ServerResponse
-import org.springframework.web.reactive.function.server.router
-
-/** An application that neither scans `f2` nor imports anything from it: the error body is F2's all the same. */
-@SpringBootApplication
-class ConsumerApp {
-    @Bean
-    fun consumerRoutes(): RouterFunction<ServerResponse> = router {
-        GET("/missing") { throw NotFoundException(name = "Item", id = "jdbc:postgresql://db-internal:5432/app") }
-    }
-}
 
 @SpringBootTest(classes = [ConsumerApp::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class F2ExceptionWebFluxAutoConfigurationTest(

@@ -38,5 +38,3 @@ class EnvelopeWrapTest {
         assertEquals(expected = "String", actual = collectedResults[1].type)
     }
 }
-
-data class Letter(val content: String)
