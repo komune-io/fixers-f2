@@ -49,6 +49,15 @@ class F2FunctionRegistrarTest {
     }
 
     @Test
+    fun `a sub-interface type variable nested in a type argument is resolved too`() {
+        runner.run { context ->
+            val function = context.lookup("batchFunction")
+            assertThat(function.itemTypes().map { it.typeName })
+                .containsExactly("java.util.List<java.lang.String>", "java.util.List<java.lang.String>")
+        }
+    }
+
+    @Test
     fun `a function declared through its class has the types the class implements`() {
         runner.run { context ->
             val function = context.lookup("classFunction")

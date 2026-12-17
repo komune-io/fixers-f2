@@ -4,8 +4,11 @@ import f2.dsl.fnc.F2Consumer
 import f2.dsl.fnc.F2Function
 import f2.dsl.fnc.F2Supplier
 import f2.dsl.fnc.F2SupplierSingle
+import java.lang.reflect.GenericArrayType
+import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 import java.lang.reflect.TypeVariable
+import java.lang.reflect.WildcardType
 import org.springframework.beans.factory.config.BeanPostProcessor
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
 import org.springframework.cloud.function.context.FunctionRegistration
@@ -79,16 +82,24 @@ class F2FunctionRegistrar(
             ?.takeUnless { it == ResolvableType.NONE }
             ?: ResolvableType.forClass(f2Type, beanFactory.getType(name, false) ?: f2Type)
 
-    // A declared type argument is kept as it is written. A sub-interface or an implementing class leaves a type
-    // variable instead, resolved against the bean's declared type.
+    // A declared type argument is kept as it is written. A sub-interface or an implementing class can leave type
+    // variables in it instead (`T`, `List<T>`), resolved against the bean's declared type.
     private fun fluxOf(declared: ResolvableType, index: Int): Type {
         val argument = declared.getGeneric(index)
-        val itemType = if (argument.type is TypeVariable<*>) {
+        val itemType = if (argument.type.hasTypeVariable()) {
             FunctionTypeUtils.resolveType(argument) ?: Any::class.java
         } else {
             argument.type
         }
         return ResolvableType.forClassWithGenerics(Flux::class.java, ResolvableType.forType(itemType)).type
+    }
+
+    private fun Type.hasTypeVariable(): Boolean = when (this) {
+        is TypeVariable<*> -> true
+        is ParameterizedType -> actualTypeArguments.any { it.hasTypeVariable() }
+        is WildcardType -> (upperBounds + lowerBounds).any { it.hasTypeVariable() }
+        is GenericArrayType -> genericComponentType.hasTypeVariable()
+        else -> false
     }
 
     // Resolved on the first call: the registry is initialised before the beans it registers may be.

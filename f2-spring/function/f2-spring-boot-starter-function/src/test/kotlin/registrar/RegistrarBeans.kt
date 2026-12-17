@@ -37,6 +37,9 @@ class RegistrarBeans {
     fun decideFunction(): RegistrarDecide<String, Int> = RegistrarDecide { values -> values.map { it.length } }
 
     @Bean
+    fun batchFunction(): RegistrarBatch<String> = RegistrarBatch { batches -> batches.map { it.reversed() } }
+
+    @Bean
     fun classFunction(): ReverseFunction = ReverseFunction()
 
     @Bean
@@ -55,6 +58,7 @@ class RegistrarBeans {
         val F2_BEANS = listOf(
             "aliasFunction",
             "decideFunction",
+            "batchFunction",
             "classFunction",
             "failingFunction",
             "flowSupplier",
