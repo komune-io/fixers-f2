@@ -62,7 +62,7 @@ class F2FunctionRegistrarTest {
     fun `an error the function raises reaches its caller`() {
         runner.run { context ->
             val function = context.lookup("failingFunction")
-            assertThatThrownBy { function.applyTo("x") }.hasStackTraceContaining("boom: x")
+            assertThatThrownBy { val _ = function.applyTo("x") }.hasStackTraceContaining("boom: x")
         }
     }
 

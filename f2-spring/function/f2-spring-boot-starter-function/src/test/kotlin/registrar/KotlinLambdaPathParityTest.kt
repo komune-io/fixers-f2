@@ -41,7 +41,7 @@ class KotlinLambdaPathParityTest {
         runner.run { context ->
             val registrations = registrations(context)
             listOf("decideFunction", "classFunction").forEach { name ->
-                assertThatThrownBy { kotlinPath(context, name).functionRegistration }
+                assertThatThrownBy { val _ = kotlinPath(context, name).functionRegistration }
                     .describedAs(name)
                     .isInstanceOf(RuntimeException::class.java)
                 assertThat(registrations).containsKey(name)
@@ -62,10 +62,11 @@ class KotlinLambdaPathParityTest {
     fun `a function fails as the Kotlin lambda path fails`() {
         runner.run { context ->
             val adapter = context.target("failingFunction") as F2FunctionAdapter
+            val wrapper = kotlinPath(context, "failingFunction")
             val expected = checkNotNull(
-                catchThrowable { (kotlinPath(context, "failingFunction").apply(Flux.just("x")) as Flux<*>).collected() }
+                catchThrowable { val _ = (wrapper.apply(Flux.just("x")) as Flux<*>).collected() }
             )
-            val actual = checkNotNull(catchThrowable { adapter.apply(Flux.just("x")).collected() })
+            val actual = checkNotNull(catchThrowable { val _ = adapter.apply(Flux.just("x")).collected() })
             assertThat(actual).isInstanceOf(expected.javaClass)
             assertThat(actual.message).isEqualTo(expected.message).contains("boom: x")
         }
