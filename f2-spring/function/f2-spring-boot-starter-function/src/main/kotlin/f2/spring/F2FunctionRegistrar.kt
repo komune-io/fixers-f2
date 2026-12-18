@@ -25,10 +25,10 @@ import reactor.core.publisher.Flux
  * [FunctionRegistry.register]: an [F2Function], [F2Supplier], [F2SupplierSingle] or [F2Consumer], declared through a
  * typealias, a sub-interface or an implementing class.
  *
- * The registry looks a registration up before it inspects the bean factory, so an F2 bean never reaches Spring Cloud
- * Function's Kotlin lambda detection, which only knows F2 because its interfaces extend a suspend function type. Each
- * registration carries the Java type that detection derives, its type arguments read from the bean's declared type:
- * `Function<Flux<T>, Flux<R>>`, `Supplier<Flux<R>>` for both suppliers, `Consumer<Flux<T>>`.
+ * Spring Cloud Function's Kotlin lambda detection does not see an F2 bean: the F2 interfaces are plain fun interfaces,
+ * not suspend function types. Each registration carries the Java type that detection derived when they were, its type
+ * arguments read from the bean's declared type: `Function<Flux<T>, Flux<R>>`, `Supplier<Flux<R>>` for both suppliers,
+ * `Consumer<Flux<T>>`.
  *
  * It registers when the registry is initialised, before anything can look a function up. [PriorityOrdered] puts it
  * in place before the post-processors that could need the registry.

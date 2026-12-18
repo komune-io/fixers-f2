@@ -197,8 +197,8 @@ For example, you might write a Supplier that returns a random number.
 The get method of a Supplier returns the result.
 
 ```kotlin
-fun interface F2Supplier<R> : suspend () -> Flow<R> {
-	override suspend operator fun invoke(): Flow<R>
+fun interface F2Supplier<R> {
+	suspend operator fun invoke(): Flow<R>
 }
 ```
 
@@ -208,8 +208,8 @@ For example, you might write a Function that takes an Integer and returns a Stri
 The apply method of a Function takes the input and returns the result.
 
 ```kotlin
-fun interface F2Function<T, R>: suspend (Flow<T>) -> Flow<R> {
-  override suspend operator fun invoke(msgs: Flow<T>): Flow<R>
+fun interface F2Function<T, R> {
+  suspend operator fun invoke(msgs: Flow<T>): Flow<R>
 }
 ```
 ### F2Consumer
@@ -220,8 +220,8 @@ The accept method of a Consumer takes the input and performs an action,
 but does not return a value.
 
 ```kotlin
-fun interface F2Consumer<T>: suspend (Flow<T>) -> Unit {
-  override suspend operator fun invoke(msg: Flow<T>)
+fun interface F2Consumer<T> {
+  suspend operator fun invoke(msg: Flow<T>)
 }
 ```
 
