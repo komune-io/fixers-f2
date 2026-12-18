@@ -17,18 +17,21 @@ typealias RawRenameFunction = F2Function<RawPayload, RawPayload>
 @Configuration
 class LambdaRegistrarHttp {
 
+    /** A function bean typed by a typealias. */
     @Bean
     fun registrarAliasFunction(): RawRenameFunction = f2Function { payload -> payload.copy(name = "renamed") }
 
+    /** A function bean typed by a sub-interface of [F2Function]. */
     @Bean
     fun registrarDecideFunction(): RawDecide<RawPayload, RawPayload> = RawDecide { payloads ->
         payloads.map { payload -> payload.copy(count = payload.count + 1) }
     }
 
+    /** A single-value supplier bean. */
     @Bean
     fun registrarSupplierSingle(): F2SupplierSingle<RawPayload> = f2SupplierSingle { RawPayload("single", 1) }
 
-    // Accepts and drops: the scenario checks the status the consumer answers with.
+    /** A consumer bean that accepts and drops: the scenario checks the status it answers with. */
     @Bean
     fun registrarConsumer(): F2Consumer<RawPayload> = f2Consumer { }
 }

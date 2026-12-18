@@ -10,9 +10,13 @@ import org.springframework.context.annotation.Bean
 @AutoConfiguration
 class F2FunctionRegistrarAutoConfiguration private constructor() {
 
+    /** Holds the registrar's static factory method. */
     companion object {
-        // Static: Spring creates a post-processor before any configuration, and a PriorityOrdered one before the
-        // post-processors that autowire constructors, so its factory method resolves the bean factory itself.
+        /**
+         * Creates the [F2FunctionRegistrar]. Static: Spring creates a post-processor before any configuration, and a
+         * PriorityOrdered one before the post-processors that autowire constructors, so its factory method resolves
+         * the bean factory itself.
+         */
         @Bean
         @JvmStatic
         fun f2FunctionRegistrar(beanFactory: ConfigurableListableBeanFactory): F2FunctionRegistrar =
