@@ -52,44 +52,41 @@ class F2FunctionRegistrar(
 
     override fun getOrder(): Int = Ordered.LOWEST_PRECEDENCE
 
+    // The registry's size counts only the registrations it accepted: it drops an ineligible definition.
     private fun registerF2Beans(registry: FunctionRegistry) {
-        val registered = registerEachF2Bean(registry)
-        if (registered > 0 && !isSingleFunctionFallbackSet()) disableSingleFunctionFallback()
+        val sizeBefore = registry.size()
+        registerEachF2Bean(registry)
+        if (registry.size() > sizeBefore && !isSingleFunctionFallbackSet()) disableSingleFunctionFallback()
     }
 
-    // The number of F2 beans registered.
-    private fun registerEachF2Bean(registry: FunctionRegistry): Int {
-        val functions = register(registry, F2Function::class.java) { name, declared ->
+    private fun registerEachF2Bean(registry: FunctionRegistry) {
+        register(registry, F2Function::class.java) { name, declared ->
             FunctionRegistration(F2FunctionAdapter(lazyBean(name)), name)
                 .type(FunctionTypeUtils.functionType(fluxOf(declared, 0), fluxOf(declared, 1)))
         }
-        val suppliers = register(registry, F2Supplier::class.java) { name, declared ->
+        register(registry, F2Supplier::class.java) { name, declared ->
             FunctionRegistration(F2SupplierAdapter(lazyBean(name)), name)
                 .type(FunctionTypeUtils.supplierType(fluxOf(declared, 0)))
         }
-        val singleSuppliers = register(registry, F2SupplierSingle::class.java) { name, declared ->
+        register(registry, F2SupplierSingle::class.java) { name, declared ->
             FunctionRegistration(F2SupplierSingleAdapter(lazyBean(name)), name)
                 .type(FunctionTypeUtils.supplierType(fluxOf(declared, 0)))
         }
-        val consumers = register(registry, F2Consumer::class.java) { name, declared ->
+        register(registry, F2Consumer::class.java) { name, declared ->
             FunctionRegistration(F2ConsumerAdapter(lazyBean(name)), name)
                 .type(FunctionTypeUtils.consumerType(fluxOf(declared, 0)))
         }
-        return functions + suppliers + singleSuppliers + consumers
     }
 
     // allowEagerInit = false: the bean definitions' declared types decide, no bean is created this early.
-    // Returns the number of beans registered.
     private fun <T : Any> register(
         registry: FunctionRegistry,
         f2Type: Class<*>,
         registration: (name: String, declared: ResolvableType) -> FunctionRegistration<T>,
-    ): Int {
-        val names = beanFactory.getBeanNamesForType(f2Type, true, false)
-        for (name in names) {
+    ) {
+        for (name in beanFactory.getBeanNamesForType(f2Type, true, false)) {
             registry.register(registration(name, declaredType(name, f2Type)))
         }
-        return names.size
     }
 
     // Set in any form Spring Boot's relaxed binding accepts, to either value.

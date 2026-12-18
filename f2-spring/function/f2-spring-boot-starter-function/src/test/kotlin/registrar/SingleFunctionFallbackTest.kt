@@ -34,6 +34,16 @@ class SingleFunctionFallbackTest {
         }
     }
 
+    @Test
+    fun `an F2 bean the registry refuses leaves Spring Cloud Function's fallback alone`() {
+        ReactiveWebApplicationContextRunner()
+            .withUserConfiguration(SingleRawFunctionBeans::class.java, SingleF2FunctionBeans::class.java)
+            .withPropertyValues("spring.cloud.function.ineligible-definitions=onlyFunction")
+            .run { context ->
+                assertThat(context.lookup("noSuchRoute")?.functionDefinition).isEqualTo("onlyRawFunction")
+            }
+    }
+
     private fun ApplicationContext.lookup(name: String): FunctionInvocationWrapper? =
         getBean(FunctionCatalog::class.java).lookup<FunctionInvocationWrapper?>(name)
 }
