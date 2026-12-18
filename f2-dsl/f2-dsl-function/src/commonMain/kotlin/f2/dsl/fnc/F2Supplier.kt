@@ -5,12 +5,13 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Type alias for a suspend function that supplies a Flow of type R.
  */
+@Deprecated("No longer a supertype of F2Supplier, which is now a plain fun interface: use F2Supplier.")
 typealias F2LambdaSupplier<R> = suspend () -> Flow<R>
 
 /**
  * Fun interface representing a supplier of a Flow of type R.
  */
-fun interface F2Supplier<R> : F2LambdaSupplier<R> {
+fun interface F2Supplier<R> {
     /**
      * Invokes the supplier to get a Flow of type R.
      *
@@ -18,5 +19,5 @@ fun interface F2Supplier<R> : F2LambdaSupplier<R> {
      */
     // The F2 wire shape: suspend to open the call (an HTTP request, a bean lookup), then a Flow of its results.
     @Suppress("SuspendFunWithFlowReturnType")
-    override suspend operator fun invoke(): Flow<R>
+    suspend operator fun invoke(): Flow<R>
 }
