@@ -5,7 +5,10 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Type alias for a suspend function that supplies a Flow of type R.
  */
-@Deprecated("No longer a supertype of F2Supplier, which is now a plain fun interface: use F2Supplier.")
+@Deprecated(
+    "No longer a supertype of F2Supplier, now a plain fun interface: declare an F2Supplier, " +
+        "and wrap an existing lambda as F2Supplier { lambda() }.",
+)
 typealias F2LambdaSupplier<R> = suspend () -> Flow<R>
 
 /**
