@@ -27,7 +27,7 @@ class F2FunctionRegistrarRobustnessTest {
     fun `a registry that does not count its functions gets the F2 beans and loses its fallback`() {
         runner.run { context ->
             assertThat(context).hasNotFailed()
-            assertThat(context.registered()).containsExactly("onlyFunction")
+            assertThat(context.registered()).containsExactly(ONLY_FUNCTION)
             assertThat(context.getBean(FunctionProperties::class.java).isSingleFunctionFallbackEnabled).isFalse()
         }
     }
@@ -45,7 +45,7 @@ class F2FunctionRegistrarRobustnessTest {
             )
             .run { context ->
                 assertThat(context).hasNotFailed()
-                assertThat(context.registered()).containsExactly("onlyFunction")
+                assertThat(context.registered()).containsExactly(ONLY_FUNCTION)
                 assertThat(output).contains("F2 bean 'unresolvable' is not registered")
             }
     }
@@ -53,10 +53,16 @@ class F2FunctionRegistrarRobustnessTest {
     @Test
     fun `an F2 bean whose definition does not declare its type is reported`(output: CapturedOutput) {
         runner
-            .withBean("untyped", Any::class.java, Supplier<Any> { F2Function<String, String> { values -> values } })
+            // Created after the registry: created before, its instance would show its F2 type, and it would be registered.
+            .withBean(
+                "untyped",
+                Any::class.java,
+                Supplier<Any> { F2Function<String, String> { values -> values } },
+                BeanDefinitionCustomizer { definition -> definition.setDependsOn("registry") },
+            )
             .run { context ->
                 assertThat(context).hasNotFailed()
-                assertThat(context.registered()).containsExactly("onlyFunction")
+                assertThat(context.registered()).containsExactly(ONLY_FUNCTION)
                 assertThat(output).contains("F2 beans [untyped] are not registered")
             }
     }
@@ -68,4 +74,8 @@ class F2FunctionRegistrarRobustnessTest {
     // so the type read from it cannot be resolved.
     private fun mismatchedFactoryMethod() =
         AnnotationMetadata.introspect(MismatchedFactory::class.java).declaredMethods.single { it.methodName == "take" }
+
+    private companion object {
+        const val ONLY_FUNCTION = "onlyFunction"
+    }
 }

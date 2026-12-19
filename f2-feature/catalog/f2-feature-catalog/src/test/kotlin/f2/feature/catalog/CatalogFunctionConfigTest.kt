@@ -38,7 +38,10 @@ class CatalogFunctionConfigTest {
             "myConsumer" to wrapper(consumer = true),
         )
         `when`(catalog.getNames(any())).thenReturn(functions.keys)
-        functions.forEach { (name, function) -> `when`(catalog.lookup<Any?>(name)).thenReturn(function) }
+        val anyType: Class<*>? = null
+        functions.forEach { (name, function) ->
+            `when`(catalog.lookup<Any?>(anyType, name, *emptyArray<String>())).thenReturn(function)
+        }
     }
 
     private val registryConfig = CatalogFunctionConfig(catalog = registryCatalog)

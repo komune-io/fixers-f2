@@ -31,7 +31,10 @@ class CatalogFunctionConfig(
     // The catalog's names for a kind hold every function registered with it, whatever their kind, the F2 beans
     // among them: each is looked up for its own kind. A name the catalog does not describe is kept.
     private fun isOfKind(name: String, type: Class<*>): Boolean {
-        val function = catalog.lookup<Any?>(name) as? FunctionInvocationWrapper ?: return true
+        // Any type and no expected output types: an empty array, not the null the catalog's shorter lookups pass.
+        val anyType: Class<*>? = null
+        val function = catalog.lookup<Any?>(anyType, name, *emptyArray<String>()) as? FunctionInvocationWrapper
+            ?: return true
         return when (type) {
             Supplier::class.java -> function.isSupplier
             Consumer::class.java -> function.isConsumer
