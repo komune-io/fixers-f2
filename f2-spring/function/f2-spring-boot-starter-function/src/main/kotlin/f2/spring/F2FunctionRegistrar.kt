@@ -85,9 +85,11 @@ class F2FunctionRegistrar(
     private fun registerF2Beans(registry: FunctionRegistry) {
         val registrations = f2Registrations()
         registrations.forEach { registry.register(it) }
-        val ineligible = beanFactory.getBeanProvider(FunctionProperties::class.java).getIfAvailable()
-            ?.ineligibleDefinitions.orEmpty()
-        if (registrations.any { it.isEligible(ineligible) }) disableSingleFunctionFallbackUnlessSet()
+        val ineligible = beanFactory.getBeanProvider(FunctionProperties::class.java)
+            .getIfAvailable()
+            ?.ineligibleDefinitions
+            .orEmpty()
+        if (registrations.any { it.isEligible(ineligible) }) disableFallbackUnlessSet()
     }
 
     private fun f2Registrations(): List<FunctionRegistration<*>> = listOf(
@@ -135,7 +137,7 @@ class F2FunctionRegistrar(
 
     // Unless the application set the property, in any form Spring Boot's relaxed binding accepts, to either value.
     // The registry reads the flag on every lookup, from the FunctionProperties bean it was built with.
-    private fun disableSingleFunctionFallbackUnlessSet() {
+    private fun disableFallbackUnlessSet() {
         val isSet = Binder.get(beanFactory.getBean(Environment::class.java))
             .bind(SINGLE_FUNCTION_FALLBACK_PROPERTY, Boolean::class.javaObjectType)
             .isBound
