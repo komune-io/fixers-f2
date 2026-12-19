@@ -53,7 +53,8 @@ class F2FunctionRegistrarRobustnessTest {
     @Test
     fun `an F2 bean whose definition does not declare its type is reported`(output: CapturedOutput) {
         runner
-            // Created after the registry: created before, its instance would show its F2 type, and it would be registered.
+            // Created after the registry: created before, its instance would show its F2 type, and it would be
+            // registered.
             .withBean(
                 "untyped",
                 Any::class.java,
