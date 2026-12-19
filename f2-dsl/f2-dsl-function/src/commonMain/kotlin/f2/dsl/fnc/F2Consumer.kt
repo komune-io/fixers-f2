@@ -5,7 +5,10 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Type alias for a suspend function that consumes a Flow of type T.
  */
-@Deprecated("No longer a supertype of F2Consumer, which is now a plain fun interface: use F2Consumer.")
+@Deprecated(
+    "No longer a supertype of F2Consumer, now a plain fun interface: declare an F2Consumer, " +
+        "and wrap an existing lambda as F2Consumer { msg -> lambda(msg) }.",
+)
 typealias F2LambdaConsumer<T> = suspend (Flow<T>) -> Unit
 
 /**

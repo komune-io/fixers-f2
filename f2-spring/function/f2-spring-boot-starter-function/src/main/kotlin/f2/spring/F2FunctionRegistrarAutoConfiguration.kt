@@ -13,9 +13,10 @@ class F2FunctionRegistrarAutoConfiguration private constructor() {
     /** Holds the registrar's static factory method. */
     companion object {
         /**
-         * Creates the [F2FunctionRegistrar]. Static: Spring creates a post-processor before any configuration, and a
-         * PriorityOrdered one before the post-processors that autowire constructors, so its factory method resolves
-         * the bean factory itself.
+         * Creates the [F2FunctionRegistrar]. Static, as a post-processor's @Bean method should be: Spring creates
+         * post-processors before other beans, and an instance method would have it create this configuration that
+         * early too, leaving it out of post-processing. Its argument, the bean factory, is resolved by the bean
+         * factory as it calls the factory method, not by the autowiring post-processor, not registered yet.
          */
         @Bean
         @JvmStatic

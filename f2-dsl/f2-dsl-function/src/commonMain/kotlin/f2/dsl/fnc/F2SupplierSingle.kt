@@ -3,7 +3,10 @@ package f2.dsl.fnc
 /**
  * Type alias for a suspend function that supplies a single value of type R.
  */
-@Deprecated("No longer a supertype of F2SupplierSingle, which is now a plain fun interface: use F2SupplierSingle.")
+@Deprecated(
+    "No longer a supertype of F2SupplierSingle, now a plain fun interface: declare an F2SupplierSingle, " +
+        "and wrap an existing lambda as F2SupplierSingle { lambda() }.",
+)
 typealias F2LambdaSupplierSingle<R> = suspend () -> R
 
 /**
