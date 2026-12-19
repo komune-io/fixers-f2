@@ -202,6 +202,17 @@ fun interface F2Supplier<R> {
 }
 ```
 
+### F2SupplierSingle
+
+A `F2SupplierSingle` does not take any input and produces a single value, not a `Flow`.
+Spring Cloud Function sees it as a supplier of a one-element `Flux`.
+
+```kotlin
+fun interface F2SupplierSingle<R> {
+	suspend operator fun invoke(): R
+}
+```
+
 ### F2Function
 A `F2Function` takes one or more inputs and produces a result. 
 For example, you might write a Function that takes an Integer and returns a String. 
@@ -440,7 +451,7 @@ suspend operator fun <T, R> F2Function<T, R>.invoke(t: T): R
 suspend fun <T, R> T.invokeWith(f2: F2Function<T, R>): R
 
 fun <R> f2Supplier(fnc: suspend () -> Flow<R>): F2Supplier<R>
-fun <R> f2SupplierSingle(fnc: suspend () -> R): F2Supplier<R>
+fun <R> f2SupplierSingle(fnc: suspend () -> R): F2SupplierSingle<R>
 fun <R> Iterable<R>.asF2Supplier(): F2Supplier<R>
 
 fun <R> f2Consumer(fnc: suspend (R) -> Unit): F2Consumer<R>
@@ -490,6 +501,7 @@ implementation("io.komune.f2:f2-spring-boot-starter-function-http:${Versions.f2}
 import f2.dsl.fnc.F2Consumer
 import f2.dsl.fnc.F2Function
 import f2.dsl.fnc.F2Supplier
+import f2.dsl.fnc.F2SupplierSingle
 import f2.dsl.fnc.f2Consumer
 import f2.dsl.fnc.f2Function
 import f2.dsl.fnc.f2Supplier
@@ -497,9 +509,7 @@ import f2.dsl.fnc.f2SupplierSingle
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.UUID
-import kotlinx.coroutines.channels.ticker
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
@@ -515,15 +525,15 @@ class F2SampleHttpApp {
 	}
 
 	@Bean
-	fun uuid(): F2Supplier<String> = f2SupplierSingle {
+	fun uuid(): F2SupplierSingle<String> = f2SupplierSingle {
 		UUID.randomUUID().toString()
 	}
 	@Bean
 	fun uuids(): F2Supplier<String> = f2Supplier {
-		ticker(1000).consumeAsFlow().map { UUID.randomUUID().toString() }
+		flowOf(UUID.randomUUID().toString(), UUID.randomUUID().toString())
 	}
 	@Bean
-	fun println(): F2Consumer<String> = f2Consumer(::println)
+	fun log(): F2Consumer<String> = f2Consumer { value -> println(value) }
 }
 
 /**
