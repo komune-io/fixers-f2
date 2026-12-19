@@ -20,6 +20,9 @@ class CatalogFunctionConfigTest {
             vararg expectedOutputMimeTypes: String?
         ): T? = null
 
+        // The interface's own passes a null array, which this vararg, non-null in Kotlin, refuses.
+        override fun <T> lookup(functionDefinition: String?): T? = null
+
         override fun getNames(type: Class<*>?): Set<String> = when (type) {
             Function::class.java -> setOf("myFunction", "&internalFunction")
             Supplier::class.java -> setOf("mySupplier", "&internalSupplier")
@@ -38,10 +41,7 @@ class CatalogFunctionConfigTest {
             "myConsumer" to wrapper(consumer = true),
         )
         `when`(catalog.getNames(any())).thenReturn(functions.keys)
-        val anyType: Class<*>? = null
-        functions.forEach { (name, function) ->
-            `when`(catalog.lookup<Any?>(anyType, name, *emptyArray<String>())).thenReturn(function)
-        }
+        functions.forEach { (name, function) -> `when`(catalog.lookup<Any?>(name)).thenReturn(function) }
     }
 
     private val registryConfig = CatalogFunctionConfig(catalog = registryCatalog)
