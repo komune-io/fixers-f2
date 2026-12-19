@@ -14,6 +14,7 @@ import org.springframework.cloud.function.context.FunctionCatalog
 import org.springframework.cloud.function.context.FunctionRegistry
 import org.springframework.cloud.function.context.catalog.SimpleFunctionRegistry.FunctionInvocationWrapper
 import org.springframework.context.ApplicationContext
+import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import reactor.core.publisher.Flux
 
 class F2FunctionRegistrarTest {
@@ -25,6 +26,17 @@ class F2FunctionRegistrarTest {
         runner.run { context ->
             val names = context.getBean(FunctionRegistry::class.java).getNames(null)
             assertThat(names).containsAll(RegistrarBeans.F2_BEANS)
+        }
+    }
+
+    @Test
+    fun `an F2 bean of a parent context is registered too`() {
+        AnnotationConfigApplicationContext(ParentF2Beans::class.java).use { parent ->
+            runner.withParent(parent).run { context ->
+                val function = context.lookup("parentFunction")
+                assertThat(function.target).isInstanceOf(F2FunctionAdapter::class.java)
+                assertThat(function.applyTo("A")).containsExactly("a")
+            }
         }
     }
 
