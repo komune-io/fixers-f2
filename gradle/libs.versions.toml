@@ -19,7 +19,7 @@ ksp = "2.3.15"
 gradle-plugin-publish = "2.2.1"
 netty = "4.2.22.Final"
 jackson3 = "3.3.0"
-jackson2 = "2.23.0"
+jackson2 = "2.23.1"
 scram = "3.4"
 
 [libraries]
