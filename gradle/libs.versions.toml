@@ -1,15 +1,10 @@
 [versions]
 fixers = "0.52.0-SNAPSHOT"
 kotlin = "2.5.0"
-# spring-cloud-dependencies 2026.0.0 brings spring-cloud-function 5.1.0 and declares spring-boot
-# 4.2.0, the pin below: no skew. F2 vendors patched spring-cloud-function classes; read
-# .claude/skills/upgrading-spring-cloud-function/SKILL.md ("Version alignment") before moving either.
 spring-boot = "4.2.0"
 spring-cloud = "2026.0.0"
 ktor = "3.6.2"
 coroutines = "1.11.0"
-# Build classpath only: spring-boot-gradle-plugin -> commons-compress 1.27.1 pulls commons-lang3 3.16.0
-# (GHSA-j288-q9x7-2f5v). Pinned by a buildscript constraint in the root build.gradle.kts.
 commons-lang3 = "3.22.0"
 serialization = "1.13.0"
 datetime = "0.8.0"
@@ -24,58 +19,46 @@ ksp = "2.3.15"
 gradle-plugin-publish = "2.2.1"
 netty = "4.2.22.Final"
 jackson3 = "3.3.0"
-# Raises the Jackson 2 that ktor-serialization-jackson and keycloak-core still bring to consumers.
 jackson2 = "2.23.0"
-# Raises the SCRAM client that r2dbc-postgresql, whose version Spring Boot sets, still declares below it.
 scram = "3.4"
 
 [libraries]
-# BOM (version required — consumers use platform(f2.bom))
 bom = { group = "io.komune.f2", name = "f2-gradle-bom", version.ref = "fixers" }
 commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commons-lang3" }
 
-# f2-dsl
 dsl-function = { group = "io.komune.f2", name = "f2-dsl-function" }
 dsl-cqrs = { group = "io.komune.f2", name = "f2-dsl-cqrs" }
 
-# f2-client
 client-core = { group = "io.komune.f2", name = "f2-client-core" }
 client-domain = { group = "io.komune.f2", name = "f2-client-domain" }
 client-ktor = { group = "io.komune.f2", name = "f2-client-ktor" }
 client-ktor-common = { group = "io.komune.f2", name = "f2-client-ktor-common" }
 client-ktor-http = { group = "io.komune.f2", name = "f2-client-ktor-http" }
 
-# f2-spring (auth)
 spring-boot-starter-auth = { group = "io.komune.f2", name = "f2-spring-boot-starter-auth" }
 spring-boot-starter-auth-commons = { group = "io.komune.f2", name = "f2-spring-boot-starter-auth-commons" }
 spring-boot-starter-auth-keycloak = { group = "io.komune.f2", name = "f2-spring-boot-starter-auth-keycloak" }
 spring-boot-starter-auth-tenant = { group = "io.komune.f2", name = "f2-spring-boot-starter-auth-tenant" }
 
-# f2-spring (exception)
 spring-boot-exception-http = { group = "io.komune.f2", name = "f2-spring-boot-exception-http" }
 spring-boot-exception-http-webflux = { group = "io.komune.f2", name = "f2-spring-boot-exception-http-webflux" }
 spring-boot-exception-http-mvc = { group = "io.komune.f2", name = "f2-spring-boot-exception-http-mvc" }
 
-# f2-spring (openapi)
 spring-boot-openapi = { group = "io.komune.f2", name = "f2-spring-boot-openapi" }
 
-# f2-spring (function)
 spring-boot-starter-function = { group = "io.komune.f2", name = "f2-spring-boot-starter-function" }
 spring-boot-starter-function-http = { group = "io.komune.f2", name = "f2-spring-boot-starter-function-http" }
 spring-boot-starter-function-http-webflux = { group = "io.komune.f2", name = "f2-spring-boot-starter-function-http-webflux" }
 spring-boot-starter-function-http-mvc = { group = "io.komune.f2", name = "f2-spring-boot-starter-function-http-mvc" }
 
-# f2-bdd
 bdd-config = { group = "io.komune.f2", name = "f2-bdd-config" }
 bdd-spring-autoconfigure = { group = "io.komune.f2", name = "f2-bdd-spring-autoconfigure" }
 bdd-spring-lambda = { group = "io.komune.f2", name = "f2-bdd-spring-lambda" }
 
-# f2-feature
 feature-catalog = { group = "io.komune.f2", name = "f2-feature-catalog" }
 feature-cloud-event-storming = { group = "io.komune.f2", name = "f2-feature-cloud-event-storming" }
 feature-version = { group = "io.komune.f2", name = "f2-feature-version" }
 
-# Testcontainers
 testcontainers-bom = { group = "org.testcontainers", name = "testcontainers-bom", version.ref = "testcontainers" }
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "coroutines" }
@@ -96,7 +79,6 @@ ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processin
 jackson3-databind = { module = "tools.jackson.core:jackson-databind" }
 scram-client = { module = "com.ongres.scram:scram-client", version.ref = "scram" }
 
-# Ktor
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core" }
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth" }
 ktor-utils = { group = "io.ktor", name = "ktor-utils" }
@@ -107,7 +89,6 @@ ktor-client-java = { group = "io.ktor", name = "ktor-client-java" }
 ktor-client-js = { group = "io.ktor", name = "ktor-client-js" }
 ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock" }
 
-# Kotlin
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core" }
 kotlinx-coroutines-reactor = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-reactor" }
 kotlinx-coroutines-reactive = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-reactive" }
@@ -116,7 +97,6 @@ kotlinx-coroutines-debug = { group = "org.jetbrains.kotlinx", name = "kotlinx-co
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json" }
 
-# Spring Boot
 spring-boot-autoconfigure = { group = "org.springframework.boot", name = "spring-boot-autoconfigure" }
 spring-boot-configuration-processor = { group = "org.springframework.boot", name = "spring-boot-configuration-processor" }
 spring-boot-starter-security = { group = "org.springframework.boot", name = "spring-boot-starter-security" }
@@ -126,57 +106,45 @@ spring-boot-starter-opentelemetry = { group = "org.springframework.boot", name =
 spring-boot-starter-webflux = { group = "org.springframework.boot", name = "spring-boot-starter-webflux" }
 spring-boot-starter-web = { group = "org.springframework.boot", name = "spring-boot-starter-web" }
 
-# Spring Framework
 spring-context = { group = "org.springframework", name = "spring-context" }
 spring-web = { group = "org.springframework", name = "spring-web" }
 spring-tx = { group = "org.springframework", name = "spring-tx" }
 spring-data-commons = { group = "org.springframework.data", name = "spring-data-commons" }
 
-# Spring Security
 spring-security-oauth2-resource-server = { group = "org.springframework.security", name = "spring-security-oauth2-resource-server" }
 spring-security-oauth2-jose = { group = "org.springframework.security", name = "spring-security-oauth2-jose" }
 
-# Spring Cloud Function
 spring-cloud-function-context = { group = "org.springframework.cloud", name = "spring-cloud-function-context" }
 spring-cloud-function-kotlin = { group = "org.springframework.cloud", name = "spring-cloud-function-kotlin" }
 spring-cloud-function-web = { group = "org.springframework.cloud", name = "spring-cloud-function-web" }
 spring-cloud-starter-function-webflux = { group = "org.springframework.cloud", name = "spring-cloud-starter-function-webflux" }
 spring-cloud-starter-function-web = { group = "org.springframework.cloud", name = "spring-cloud-starter-function-web" }
 
-# Reactor
 reactor-core = { group = "io.projectreactor", name = "reactor-core" }
 blockhound = { group = "io.projectreactor.tools", name = "blockhound", version.ref = "blockhound" }
 
-# Jakarta
 jakarta-persistence-api = { group = "jakarta.persistence", name = "jakarta.persistence-api" }
 
-# JSON
 jackson-module-kotlin = { group = "tools.jackson.module", name = "jackson-module-kotlin" }
 gson = { group = "com.google.code.gson", name = "gson" }
 
-# Logging
 slf4j-api = { group = "org.slf4j", name = "slf4j-api" }
 
-# Test
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
 junit-jupiter-api = { group = "org.junit.jupiter", name = "junit-jupiter-api" }
 junit-platform-suite = { group = "org.junit.platform", name = "junit-platform-suite" }
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 assertj-core = { group = "org.assertj", name = "assertj-core" }
 
-# Cucumber
 cucumber-java = { group = "io.cucumber", name = "cucumber-java" }
 cucumber-java8 = { group = "io.cucumber", name = "cucumber-java8" }
 cucumber-junit-platform-engine = { group = "io.cucumber", name = "cucumber-junit-platform-engine" }
 
-# Cloud Events
 cloudevents-spring = { group = "io.cloudevents", name = "cloudevents-spring" }
 
-# Observability
 micrometer-registry-otlp = { group = "io.micrometer", name = "micrometer-registry-otlp" }
 opentelemetry-sdk-testing = { group = "io.opentelemetry", name = "opentelemetry-sdk-testing" }
 
-# Springdoc
 springdoc-openapi-common = { group = "org.springdoc", name = "springdoc-openapi-starter-common" }
 springdoc-openapi-webflux-ui = { group = "org.springdoc", name = "springdoc-openapi-starter-webflux-ui" }
 springdoc-openapi-ui = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui" }
