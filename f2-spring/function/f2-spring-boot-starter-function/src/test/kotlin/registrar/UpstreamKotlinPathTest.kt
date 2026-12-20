@@ -75,7 +75,7 @@ class UpstreamKotlinPathTest {
 
     private companion object {
         const val UPSTREAM_JAR = "spring-cloud-function-context"
-        const val UPSTREAM_COROUTINES_UTILS = "org.springframework.cloud.function.context.config.CoroutinesUtilsKt"
+        const val UPSTREAM_COROUTINES_UTILS = "org.springframework.cloud.function.context.config.CoroutinesUtils"
         const val TIMEOUT_SECONDS = 5L
     }
 }
