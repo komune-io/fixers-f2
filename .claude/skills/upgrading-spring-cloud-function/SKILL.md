@@ -1,13 +1,13 @@
 ---
 name: upgrading-spring-cloud-function
-description: Use when bumping F2's spring-cloud-function version, when a KOMUNE-patched vendored file (SimpleFunctionRegistry, JsonMessageConverter, SmartCompositeMessageConverter, FunctionWebRequestProcessingHelper, ContextFunctionCatalogAutoConfiguration, KotlinLambdaToFunctionAutoConfiguration, CoroutinesUtils) needs updating, or when syncing komune-io/spring-cloud-function fork branches (fixers/<version>) with upstream spring-cloud/spring-cloud-function releases.
+description: Use when bumping F2's spring-cloud-function version, when a KOMUNE-patched vendored file (SimpleFunctionRegistry, JsonMessageConverter, SmartCompositeMessageConverter, FunctionWebRequestProcessingHelper, ContextFunctionCatalogAutoConfiguration) needs updating, or when syncing komune-io/spring-cloud-function fork branches (fixers/<version>) with upstream spring-cloud/spring-cloud-function releases.
 ---
 
 # Upgrading spring-cloud-function
 
 ## Overview
 
-F2 vendors (shadows by package/path) 7 files from `spring-cloud-function` — 6 Java files plus `CoroutinesUtils.kt` — each carrying custom patches marked `// KOMUNE Modification` … `// KOMUNE End Of Modification` (`CoroutinesUtils.kt` uses `//KOMUNE Changes Start` … `//KOMUNE Changes End`). A sibling repo, `komune-io/spring-cloud-function`, carries the identical patch on branches named `fixers/<version>` (e.g. `fixers/5.0.4`) off the matching upstream tag — this is the fork PR upstream would see, kept in sync with F2's vendored copies.
+F2 vendors (shadows by package/path) 5 Java files from `spring-cloud-function`, each carrying custom patches marked `// KOMUNE Modification` … `// KOMUNE End Of Modification`. A sibling repo, `komune-io/spring-cloud-function`, carries the identical patch on branches named `fixers/<version>` (e.g. `fixers/5.0.4`) off the matching upstream tag — this is the fork PR upstream would see, kept in sync with F2's vendored copies.
 
 Upgrading means: find the new tag, check which vendored files actually changed upstream, reapply only the KOMUNE hunks that survive (not a wholesale merge), and verify the patches are still load-bearing — in both repos, kept in sync.
 
@@ -28,21 +28,21 @@ The other checkout, the local clone of `komune-io/spring-cloud-function`, is mac
 | `SmartCompositeMessageConverter.java` | Rethrow `ResponseStatusException` instead of swallow-and-try-next-converter | Necessary (upstream issue #901) — part of the chain above |
 | `FunctionWebRequestProcessingHelper.java` | `OPTIONS` → `null` (falls through to normal routing instead of a 500) | Necessary |
 | `FunctionWebRequestProcessingHelper.java` | Drop `onErrorContinue` on the result stream | Necessary — but only reproduces with a fixture that fails *inside* an operator (e.g. `.map()`); a source that throws directly doesn't exercise it at all, `onErrorContinue` can't intercept a source-terminal error |
-| `KotlinLambdaToFunctionAutoConfiguration.java` | Relaxed suspend supplier/consumer/function arity detection + supertype-aware matching | Necessary — F2's DSL types erase to fewer Java arities than upstream's detector expects |
 | `ContextFunctionCatalogAutoConfiguration.java` | `kSerialization` JsonMapper branch | F2-specific; the fork keeps it commented out (can't depend on F2's `f2.spring.KSerializationMapper`) — never try to make this identical between the two repos |
-| `CoroutinesUtils.kt` | `invokeSuspendingSupplier` accepts a supplier returning a plain value, not only a `Flow` (wraps it with `flowOf`) | Necessary — `F2Supplier<T>` erases to a lambda returning the value itself; upstream's `suspendCoroutineUninterceptedOrReturn<Flow<Any>>` blows up on it |
 
-Removed in v5.0.4 because they were not load-bearing: the output-side `ResponseStatusException` rethrow in `SimpleFunctionRegistry` (dead since v5.0.3), and in `CoroutinesUtils.kt` the `require(...)` argument checks (callers already gate on `isValidSuspendingFunction`/`isValidSuspendingSupplier`), the public typealiases and the `@Suppress` annotations. `CoroutinesUtils.kt` is now upstream plus the plain-value supplier hunk only; detekt `TooManyFunctions`/`ReturnCount` are excluded for `**/org/springframework/**` in `detekt.yml` instead.
+Removed in v5.0.4 because they were not load-bearing: the output-side `ResponseStatusException` rethrow in `SimpleFunctionRegistry` (dead since v5.0.3).
+
+Removed after the F2 interfaces became plain `fun interface`s registered by `F2FunctionRegistrar` (fixers-f2#240): the copies of `KotlinLambdaToFunctionAutoConfiguration.java` (relaxed suspend arity, supertype-aware matching) and `CoroutinesUtils.kt` (plain-value suspend supplier). Both only served F2 beans typed as suspend function types. An F2 bean is now in the registry before Spring Cloud Function's `BeanFactoryAwareFunctionRegistry.lookup` reaches its Kotlin lambda branch, and its type (`F2Function<T, R>`, no Kotlin function supertype) matches none of that branch's detectors anyway, upstream or patched. Do not bring them back: `UpstreamKotlinPathTest` asserts both load from the upstream jar.
+
+**The copies are still 5.0.4-based while F2 runs spring-cloud-function 5.1.0** (spring-cloud 2026.0.0). The 5.1.x port (steps 3-5) has not been done; there is no `fixers/5.1.x` fork branch. In particular the `ContextFunctionCatalogAutoConfiguration` copy drops 5.1.0's bounded-collection Jackson module (upstream `dc196dbf53`, made configurable in 5.1.1 by GH-1536).
 
 Also: `spring-cloud-function-context/pom.xml` (fork only) comments out `spring-web`'s `<optional>true</optional>` — needed because `ResponseStatusException` lives in `spring-web`.
 
 The fork also carries KOMUNE edits in **test** files, where upstream tests assert behavior the patches intentionally change: `HttpGetIntegrationTests.errorJson` (expects `onErrorContinue` to yield a partial body) and, since v5.0.4, `PojoFunctionIntegrationTests.testMalformedJsonRejectsWithJacksonError` / `testScalarStringRejectsWithJacksonError` (expect a logged 500; KOMUNE returns 400). All three are `@Disabled` with a KOMUNE reason. List test changes with `git diff --stat v<old> origin/fixers/<old>` before step 3; they are not in the vendored-file list.
 
-## Accepted version skew: Boot 4.1.1 on a Cloud train built for 4.0.8 (recheck every upgrade)
+## Version alignment (recheck every upgrade)
 
-F2 declares `spring-boot = "4.1.1"` and `spring-cloud = "2025.1.3"` in `gradle/libs.versions.toml`, but the `spring-cloud-dependencies:2025.1.3` POM declares `<spring-boot.version>4.0.8</spring-boot.version>`. Gradle's "highest wins" constraint resolution means F2 actually resolves Boot **4.1.1**, so `spring-cloud-function:5.0.4` runs on a Boot minor the Spring Cloud team never tested it against.
-
-The skew is narrower than it looks: Boot 4.0.8 and 4.1.1 both pin **Spring Framework 7.0.9**, and that is what F2 resolves. So the vendored files compile against exactly the Framework version the release train targeted — only the Boot layer differs. (An earlier write-up claimed Framework 7.1; that is wrong, check `spring-framework.version` in both `spring-boot-dependencies` POMs before repeating it.)
+F2 declares `spring-boot = "4.2.0"` and `spring-cloud = "2026.0.0"` in `gradle/libs.versions.toml`; the `spring-cloud-dependencies:2026.0.0` POM declares `<spring-boot.version>4.2.0</spring-boot.version>` and `<spring-cloud-function.version>5.1.0</spring-cloud-function.version>`. No skew. (Until 2026.0.0, F2 ran Boot 4.1.x on a 2025.1.x train built for Boot 4.0.x, an accepted exception now gone.)
 
 Verify the current state rather than trusting this paragraph:
 
@@ -53,16 +53,9 @@ grep -E 'spring-boot.version|spring-cloud-function.version' /tmp/scd.pom
   | grep -E 'org.springframework.boot:spring-boot:|org.springframework:spring-core:'
 ```
 
-**Why it is accepted.** There is no Spring Cloud release train built on Boot 4.1 yet; the alternative is holding F2 back on Boot 4.0.8, which means shipping without the 4.1 fixes (including Dependabot-flagged transitive CVEs) that motivated the bump. The vendored spring-cloud-function files are the actual risk surface, and they are covered by tests in `f2-spring/function/*` — a Framework-internal signature change would fail compilation or those tests rather than fail silently.
+If F2 ever pins a Boot higher than the train's, Gradle's "highest wins" resolution runs spring-cloud-function on a Boot minor its train never targeted. Accept it only with a written reason here, and re-verify every vendored file against the tag (steps 3-5). Symptoms that such a skew bites: `NoSuchMethodError`/`NoClassDefFoundError` from `org.springframework.cloud.function.*` at runtime, or a vendored file failing to compile against a Framework class it does not itself patch.
 
-**What to re-verify when the next train lands** (Spring Cloud 2026.0, or any release whose POM declares a Boot 4.1+ `spring-boot.version`):
-
-1. Whether the skew is gone — realign `spring-cloud` and drop the exception rather than carrying it forward by inertia.
-2. Every vendored file against the new spring-cloud-function tag (steps 3-5 below) — a Boot/Framework minor is exactly when the upstream code these patches sit in gets reworked.
-3. That each patch is still load-bearing (step 5); the table above already has one entry that went dead at v5.0.3 (still dead at v5.0.4).
-4. Both `spring-boot` entries in `libs.versions.toml`: the library pin *and* the `spring-boot` Gradle plugin, which resolve independently.
-
-Symptoms that the skew has become a real problem, rather than a theoretical one: `NoSuchMethodError`/`NoClassDefFoundError` from `org.springframework.cloud.function.*` at runtime, or a vendored file failing to compile against a Framework class it does not itself patch.
+Both `spring-boot` entries in `libs.versions.toml` matter: the library pin *and* the `spring-boot` Gradle plugin, which resolve independently.
 
 ## Procedure
 
@@ -93,7 +86,7 @@ grep spring-cloud-function.version /tmp/scd-a.pom /tmp/scd-b.pom
 
 Don't assume only `spring-cloud-function.version` moves — check every `*.version` property in the diff, and specifically `spring-boot.version`: if the BOM's Spring Boot version is higher than F2's own declared `spring-boot` in `libs.versions.toml`, Gradle's constraint resolution silently picks the BOM's (highest wins), leaving the declared pin dishonest. Verify with the `:dependencies` command from step 1, looking for a `X -> Y (c)` override arrow, and bump the declared pin to match if so. This only affects the `spring-boot` *library* version (a dependency constraint); the `org.springframework.boot` Gradle *plugin* version is a separate catalog entry resolved independently — bump it too, but don't assume moving one moves the other.
 
-The reverse case — F2's declared `spring-boot` being *higher* than the BOM's, which is the situation today — is covered above under "Accepted version skew"; re-read it before changing either pin.
+The reverse case — F2's declared `spring-boot` being *higher* than the BOM's — is covered above under "Version alignment"; re-read it before changing either pin.
 
 ### 3. Diff every vendored file, current base tag → target tag
 
@@ -103,9 +96,7 @@ FILES=(
   "spring-cloud-function-context/src/main/java/org/springframework/cloud/function/context/catalog/SimpleFunctionRegistry.java"
   "spring-cloud-function-context/src/main/java/org/springframework/cloud/function/context/config/ContextFunctionCatalogAutoConfiguration.java"
   "spring-cloud-function-context/src/main/java/org/springframework/cloud/function/context/config/JsonMessageConverter.java"
-  "spring-cloud-function-context/src/main/java/org/springframework/cloud/function/context/config/KotlinLambdaToFunctionAutoConfiguration.java"
   "spring-cloud-function-context/src/main/java/org/springframework/cloud/function/context/config/SmartCompositeMessageConverter.java"
-  "spring-cloud-function-context/src/main/kotlin/org/springframework/cloud/function/context/config/CoroutinesUtils.kt"
   "spring-cloud-function-web/src/main/java/org/springframework/cloud/function/web/util/FunctionWebRequestProcessingHelper.java"
 )
 for f in "${FILES[@]}"; do
@@ -159,7 +150,7 @@ F2 (Gradle), run from this repo's root: `./gradlew test detekt`.
 ```bash
 /usr/bin/diff -w -B "<f2-path>" <(git -C "$SPRING_CLOUD_FUNCTION_REPO" show origin/fixers/<version>:"<fork-path>" | expand -t4)
 ```
-Expect **0** for `FunctionWebRequestProcessingHelper.java`. `SimpleFunctionRegistry.java` differs only by F2's `KOMUNE_PATCH_MARKER` field. `CoroutinesUtils.kt` is out of scope for this check entirely: as of `fixers/5.0.4` the fork carries upstream's copy verbatim (no KOMUNE markers), so F2's version diverges heavily *by design* — diff it against **upstream** rather than the fork. The other four (`ContextFunctionCatalogAutoConfiguration.java`, `KotlinLambdaToFunctionAutoConfiguration.java`, `JsonMessageConverter.java`, `SmartCompositeMessageConverter.java`) legitimately show small nonzero diffs even when fully in sync — copyright-header years, one import's position, and F2's own `kSerialization` feature that the fork can't have. Don't treat those as a failure signal; confirm they're *pre-existing* by diffing the same files against the *previous* fork branch too — if the counts match, nothing regressed.
+Expect **0** for `FunctionWebRequestProcessingHelper.java`. `SimpleFunctionRegistry.java` differs only by F2's `KOMUNE_PATCH_MARKER` field. The other three (`ContextFunctionCatalogAutoConfiguration.java`, `JsonMessageConverter.java`, `SmartCompositeMessageConverter.java`) legitimately show small nonzero diffs even when fully in sync — copyright-header years, one import's position, and F2's own `kSerialization` feature that the fork can't have. Don't treat those as a failure signal; confirm they're *pre-existing* by diffing the same files against the *previous* fork branch too — if the counts match, nothing regressed.
 
 ### 8. Branch, commit, push — only on explicit confirmation
 
@@ -169,7 +160,7 @@ Fork: `git checkout -b fixers/<new-version> v<new-version>`, commit the patch. F
 
 - **Trusting a network-fetched `diff <(...) <(...)`** — verified false-negative twice in one session (once during initial BOM investigation, once during "independent" re-verification of the same claim). Save to real files and diff those.
 - **Assuming a hunk's necessity carries over** from the last time it was checked — re-verify by removal-proof against the new base, don't just cite the old table.
-- **Treating the fork/F2 sync-check's expected nonzero files as a regression** — 4 of the 6 Java files have permanent, harmless cosmetic drift; only `SimpleFunctionRegistry.java` and `FunctionWebRequestProcessingHelper.java` should ever be byte-identical, and `CoroutinesUtils.kt` isn't mirrored in the fork at all.
-- **Forgetting `CoroutinesUtils.kt` is vendored** — it's Kotlin, it lives under `src/main/kotlin`, it has no fork counterpart, and it uses a different marker style (`//KOMUNE Changes Start`/`End`), so every "the 6 Java files" shortcut silently skips it.
+- **Treating the fork/F2 sync-check's expected nonzero files as a regression** — 3 of the 5 Java files have permanent, harmless cosmetic drift; only `SimpleFunctionRegistry.java` and `FunctionWebRequestProcessingHelper.java` should ever be byte-identical.
+- **Porting the fork's `KotlinLambdaToFunctionAutoConfiguration` hunk back into F2** — `fixers/5.0.4` still carries it, F2 no longer does (see "Removed after…" above). When cutting the next fork branch, drop them there too.
 - **zsh array indexing** — a paired-array verification loop written assuming 0-indexed arrays can misbehave under zsh's default 1-indexed arrays. Prefer a single array of `"a::b"` pairs split with `${x%%::*}`/`${x##*::}` over two parallel indexed arrays, or just run under `bash` explicitly.
 - **Forgetting the `spring-web` pom.xml hunk** on the fork side — it's easy to miss since it's not a `.java` file and doesn't show up in a vendored-file-only diff sweep.

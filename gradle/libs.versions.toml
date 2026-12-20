@@ -1,11 +1,9 @@
 [versions]
 fixers = "0.52.0-SNAPSHOT"
 kotlin = "2.5.0"
-# Known, accepted skew: spring-cloud-dependencies 2025.1.2 declares spring-boot 4.0.7, so
-# spring-cloud-function 5.0.3 runs on a Boot minor its release train never targeted (Gradle
-# resolves the higher pin below). Rationale and the re-verification checklist for the next
-# Spring Cloud train live in .claude/skills/upgrading-spring-cloud-function/SKILL.md
-# ("Accepted version skew"). Do not realign one of these two without reading it.
+# spring-cloud-dependencies 2026.0.0 brings spring-cloud-function 5.1.0 and declares spring-boot
+# 4.2.0, the pin below: no skew. F2 vendors patched spring-cloud-function classes; read
+# .claude/skills/upgrading-spring-cloud-function/SKILL.md ("Version alignment") before moving either.
 spring-boot = "4.2.0"
 spring-cloud = "2026.0.0"
 ktor = "3.6.2"
