@@ -9,8 +9,8 @@ import org.springframework.cloud.function.context.catalog.SimpleFunctionRegistry
  * `f2-spring-boot-starter-function` ships patched copies of several `spring-cloud-function-context`
  * classes at their original fully qualified names. Both jars therefore declare the same FQCNs and
  * which copy the JVM loads depends purely on classpath ordering. If upstream wins, all KOMUNE
- * patches (typed `List` deserialization, `ResponseStatusException` propagation, Kotlin coroutine
- * handling) silently disappear and message conversion misbehaves at runtime instead of at startup.
+ * patches (typed `List` deserialization, `ResponseStatusException` propagation, the `kSerialization`
+ * JSON mapper) silently disappear and message conversion misbehaves at runtime instead of at startup.
  *
  * This verifier looks for the [SimpleFunctionRegistry.KOMUNE_PATCH_MARKER] field, which only exists
  * on F2's copy.
@@ -60,7 +60,7 @@ object VendoredPatchVerifier {
         '${SimpleFunctionRegistry::class.java.name}' was loaded from ${loadedFrom()}, which is not the
         KOMUNE-patched copy shipped by f2-spring-boot-starter-function (marker field '$MARKER_FIELD' is missing).
         The upstream spring-cloud-function-context jar won the classpath ordering, so typed List deserialization,
-        ResponseStatusException propagation and Kotlin coroutine handling are all silently disabled.
+        ResponseStatusException propagation and the kSerialization JSON mapper are all silently disabled.
         Remediation: make sure f2-spring-boot-starter-function precedes spring-cloud-function-context on the
         classpath (for a Spring Boot fat jar, check the dependency order of your build), and do not repackage
         F2 in a way that drops org/springframework/cloud/function/**.
