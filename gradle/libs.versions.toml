@@ -1,7 +1,7 @@
 [versions]
 fixers = "0.52.0-SNAPSHOT"
 kotlin = "2.5.0"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-cloud = "2026.0.0"
 ktor = "3.6.2"
 coroutines = "1.11.0"
